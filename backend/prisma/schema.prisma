@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Category {
+  FASHION
+  ELECTRONICS
+  HOME_LIVING
+  COLLECTIBLES_ART
+  SPORTS_OUTDOORS
+  AUTOMOTIVE
+  BOOKS_MOVIES_MUSIC
+  TOYS_GAMES
+  BEAUTY_HEALTH
+  PET_SUPPLIES
+  INDUSTRIAL_BUSINESS
+}
+
+enum SubCategory {
+  // FASHION
+  MENS_CLOTHING
+  WOMENS_CLOTHING
+  SHOES
+  BAGS
+  ACCESSORIES
+  JEWELRY
+  WATCHES
+
+  // ELECTRONICS
+  MOBILE_PHONES
+  LAPTOPS
+  TABLETS
+  CAMERAS
+  AUDIO
+  WEARABLES
+  GAMING_CONSOLES
+
+  // HOME_LIVING
+  FURNITURE
+  KITCHENWARE
+  HOME_DECOR
+  LIGHTING
+  BEDDING
+  STORAGE
+
+  // COLLECTIBLES_ART
+  ANTIQUES
+  COINS_STAMPS
+  MEMORABILIA
+  PAINTINGS
+  SCULPTURES
+  VINTAGE_TOYS
+
+  // SPORTS_OUTDOORS
+  FITNESS
+  BICYCLES
+  CAMPING
+  FISHING
+  TEAM_SPORTS
+  WATER_SPORTS
+
+  // AUTOMOTIVE
+  CARS
+  MOTORCYCLES
+  CAR_PARTS
+  TIRES_WHEELS
+  TOOLS_EQUIPMENT
+
+  // BOOKS_MOVIES_MUSIC
+  BOOKS
+  VINYL
+  CDS
+  DVDS
+  MUSICAL_INSTRUMENTS
+
+  // TOYS_GAMES
+  ACTION_FIGURES
+  BOARD_GAMES
+  PUZZLES
+  DOLLS
+  EDUCATIONAL_TOYS
+  VIDEO_GAMES
+
+  // BEAUTY_HEALTH
+  SKINCARE
+  MAKEUP
+  HAIRCARE
+  FRAGRANCES
+  PERSONAL_CARE
+  MEDICAL_DEVICES
+
+  // PET_SUPPLIES
+  DOG_SUPPLIES
+  CAT_SUPPLIES
+  FISH_AQUARIUM
+  BIRD_SUPPLIES
+  SMALL_PET_SUPPLIES
+
+  // INDUSTRIAL_BUSINESS
+  INDUSTRIAL_TOOLS
+  HEAVY_MACHINERY
+  OFFICE_EQUIPMENT
+  SAFETY_GEAR
+  RAW_MATERIALS
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique
+  email       String    @unique
+  password    String
+  firstname   String
+  lastname    String
+  phonenumber String    @unique
+  geolocation String?
+  address     String?
+  afm         String    @unique
+  role        Role      @default(USER)
+  buyRating   Float       @default(0)
+  buyRatingCount Int    @default(0)
+  salesRating Float       @default(0)
+  salesRatingCount Int  @default(0)
+  salesCount  Int       @default(0)
+  isApproved  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  approvedAt  DateTime?
+  approvedBy  Int?
+
+  // Back‑relations
+  listings    Item[]    @relation("SellerItems")
+  purchases   Item[]    @relation("BuyerItems")
+  bids        Bid[]     @relation("UserBids")
+}
+
+model Item {
+  id          Int       @id @default(autoincrement())
+  name        String
+  category    Category
+  subcategory SubCategory
+  currently   Float?
+  buyPrice    Float?
+  firstBid    Float
+  numBids     Int       @default(0)
+  location    String?
+  country     String?
+  start       DateTime
+  end         DateTime
+  createdAt   DateTime  @default(now())
+  description String?
+
+  sellerId    Int
+  seller      User      @relation("SellerItems", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  buyerId     Int?
+  buyer       User?     @relation("BuyerItems", fields: [buyerId], references: [id], onDelete: SetNull)
+
+  bids        Bid[]
+}
+
+model Bid {
+  id        Int       @id @default(autoincrement())
+  amount    Float
+  createdAt DateTime  @default(now())
+
+  itemId    Int
+  item      Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  bidderId  Int
+  bidder    User      @relation("UserBids", fields: [bidderId], references: [id], onDelete: Cascade)
+}
